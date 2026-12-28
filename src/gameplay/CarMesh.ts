@@ -21,6 +21,7 @@ export class CarMesh {
 
   constructor() {
     this.root.add(this.body);
+    this.proceduralGroup.scale.setScalar(1.85);
     this.body.add(this.proceduralGroup);
     this.body.add(this.customModelGroup);
 
@@ -194,7 +195,7 @@ export class CarMesh {
     arrowHead.rotation.y = Math.PI / 4;
     arrowHead.position.z = 0.85;
     this.gpsArrow.add(arrowShaft, arrowHead);
-    this.gpsArrow.position.set(0, 3.6, 0);
+    this.gpsArrow.position.set(0, 4.8, 0);
     this.root.add(this.gpsArrow);
   }
 
@@ -243,7 +244,7 @@ export class CarMesh {
       box.getSize(size);
     }
 
-    const targetLength = 4.6;
+    const targetLength = 8.8;
     const scale = targetLength / Math.max(0.01, size.z);
     raw.scale.multiplyScalar(scale);
     raw.updateMatrixWorld(true);
@@ -339,7 +340,7 @@ export class CarMesh {
     const dz = targetZ - carZ;
     const worldAngle = Math.atan2(dx, dz);
     this.gpsArrow.rotation.y = worldAngle - carHeading;
-    this.gpsArrow.position.y = 3.6 + Math.sin(timeSec * 4.5) * 0.22;
+    this.gpsArrow.position.y = 4.8 + Math.sin(timeSec * 4.5) * 0.25;
 
     const arrowColor = hasPassenger ? 0xffbe0b : 0x22c55e;
     for (const child of this.gpsArrow.children) {

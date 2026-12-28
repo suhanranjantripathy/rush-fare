@@ -21,7 +21,7 @@ export class VehiclePhysics {
   public isDrifting = false;
   public isBoosting = false;
 
-  private readonly radius = 2.05;
+  private readonly radius = 3.4;
   private readonly maxSpeed = 48;       // ~173 km/h arcade feel
   private readonly maxBoostSpeed = 68;  // ~245 km/h with nitro
   private readonly accel = 36;

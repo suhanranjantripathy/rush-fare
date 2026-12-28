@@ -46,7 +46,7 @@ export class HUD {
         <div class="panel">
           <div class="brand-tag">MUMBAI · V1</div>
           <h1 class="title">RUSH <span>FARE</span></h1>
-          <p class="subtitle">Loading real Mumbai 3D city map…</p>
+          <p class="subtitle">Loading 3D city…</p>
           <div class="progress-bar"><div class="progress-fill" id="load-bar-fill"></div></div>
         </div>
       </div>

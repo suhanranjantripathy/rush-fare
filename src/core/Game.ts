@@ -179,15 +179,15 @@ export class Game {
       this.passengers = new PassengerSystem(nav);
       this.scene.add(this.passengers.group);
 
-      // Load default Lamborghini Aventador model (falls back to Kaali-Peeli if unavailable)
-      await this.carMesh.setCarModel('lamborghini').catch((err) => {
-        console.warn('Could not load Lamborghini model, using fallback taxi:', err);
-      });
-
       this.resetRunState();
       this.phase = 'title';
       this.loadProgress = 1;
       this.pushHud(true);
+
+      // Load Lamborghini Aventador in background so it never blocks the title screen
+      this.carMesh.setCarModel('lamborghini').catch((err) => {
+        console.warn('Could not load Lamborghini model, using fallback taxi:', err);
+      });
     } catch (err) {
       console.error('Failed to load Mumbai assets:', err);
       this.showToast('Failed to load Mumbai city map');
@@ -399,15 +399,15 @@ export class Game {
       }
 
       // Smooth arcade chase camera with dynamic speed FOV
-      const backDist = step.isBoosting ? 13.8 : 12.2;
+      const backDist = step.isBoosting ? 18.5 : 16.5;
       const desiredX = this.physics.x - Math.sin(this.physics.heading) * backDist;
       const desiredZ = this.physics.z - Math.cos(this.physics.heading) * backDist;
-      const desiredY = 6.2 + (step.isBoosting ? 0.6 : 0);
+      const desiredY = 8.2 + (step.isBoosting ? 0.8 : 0);
 
       this.camPos.lerp(new THREE.Vector3(desiredX, desiredY, desiredZ), Math.min(1, dt * 6.5));
-      const lookX = this.physics.x + Math.sin(this.physics.heading) * 6.5;
-      const lookZ = this.physics.z + Math.cos(this.physics.heading) * 6.5;
-      this.camLook.lerp(new THREE.Vector3(lookX, 1.8, lookZ), Math.min(1, dt * 9));
+      const lookX = this.physics.x + Math.sin(this.physics.heading) * 7.5;
+      const lookZ = this.physics.z + Math.cos(this.physics.heading) * 7.5;
+      this.camLook.lerp(new THREE.Vector3(lookX, 2.5, lookZ), Math.min(1, dt * 9));
 
       const shakeX = this.screenShake > 0 ? (Math.random() - 0.5) * this.screenShake * 1.4 : 0;
       const shakeY = this.screenShake > 0 ? (Math.random() - 0.5) * this.screenShake * 0.9 : 0;
