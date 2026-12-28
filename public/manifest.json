@@ -1,0 +1,11 @@
+{
+  "name": "Rush Fare — Mumbai",
+  "short_name": "Rush Fare",
+  "description": "3D arcade passenger racing game set in Mumbai",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": []
+}
