@@ -5,7 +5,7 @@ import { GamePhase, HudSnapshot } from './types';
 import { CityNav } from '../world/CityNav';
 import { loadMumbaiCity, LoadedCity } from '../world/MumbaiCity';
 import { Minimap } from '../world/Minimap';
-import { CarMesh } from '../gameplay/CarMesh';
+import { CarMesh, CarModelId } from '../gameplay/CarMesh';
 import { VehiclePhysics } from '../gameplay/VehiclePhysics';
 import { PassengerSystem } from '../gameplay/PassengerSystem';
 
@@ -179,6 +179,11 @@ export class Game {
       this.passengers = new PassengerSystem(nav);
       this.scene.add(this.passengers.group);
 
+      // Load default Lamborghini Aventador model (falls back to Kaali-Peeli if unavailable)
+      await this.carMesh.setCarModel('lamborghini').catch((err) => {
+        console.warn('Could not load Lamborghini model, using fallback taxi:', err);
+      });
+
       this.resetRunState();
       this.phase = 'title';
       this.loadProgress = 1;
@@ -196,6 +201,15 @@ export class Game {
     this.phase = 'playing';
     this.showToast('Pick up the glowing green passenger!');
     this.pushHud(true);
+  }
+
+  public async setCarModel(id: CarModelId) {
+    try {
+      await this.carMesh.setCarModel(id);
+    } catch (err) {
+      console.error(`Failed to load car model ${id}:`, err);
+      this.showToast(`Failed to load ${id} model`);
+    }
   }
 
   public togglePause() {

@@ -1,5 +1,6 @@
 import { Game } from '../core/Game';
 import { HudSnapshot } from '../core/types';
+import { CarModelId } from '../gameplay/CarMesh';
 import { Minimap } from '../world/Minimap';
 
 export class HUD {
@@ -57,6 +58,11 @@ export class HUD {
           <h1 class="title">RUSH <span>FARE</span></h1>
           <p class="subtitle">Pick up passengers across Mumbai and race them home before the clock runs out.</p>
           <div class="best-row">Best Earnings: <strong id="title-high-score">₹0</strong></div>
+          <div class="car-picker" id="car-picker">
+            <button class="car-pill active" data-car="lamborghini">Lambo Aventador</button>
+            <button class="car-pill" data-car="cadillac">Cadillac CT5</button>
+            <button class="car-pill" data-car="taxi">Kaali-Peeli</button>
+          </div>
           <button class="btn-primary" id="btn-play">PLAY</button>
           <div class="controls-hint">
             <span><b>WASD / Arrows</b> Drive</span>
@@ -218,6 +224,16 @@ export class HUD {
     this.root.querySelector('#btn-pause')!.addEventListener('click', () => this.game.togglePause());
     this.root.querySelector('#btn-mute')!.addEventListener('click', () => this.game.toggleMute());
     this.root.querySelector('#btn-reset')!.addEventListener('click', () => this.game.input.triggerReset());
+
+    const carPills = this.root.querySelectorAll<HTMLButtonElement>('#car-picker .car-pill');
+    carPills.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        carPills.forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const id = btn.dataset.car as CarModelId;
+        if (id) this.game.setCarModel(id);
+      });
+    });
 
     // Mobile multi-touch controls
     this.bindHold(this.root.querySelector('#touch-left')!, (v) => this.game.input.setTouchSteerLeft(v));

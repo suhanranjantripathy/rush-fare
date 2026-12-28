@@ -1,9 +1,17 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
+
+export type CarModelId = 'lamborghini' | 'cadillac' | 'taxi';
 
 export class CarMesh {
   public readonly root = new THREE.Group();
   public readonly body = new THREE.Group();
   public readonly gpsArrow = new THREE.Group();
+  private readonly proceduralGroup = new THREE.Group();
+  private readonly customModelGroup = new THREE.Group();
+  private readonly modelCache = new Map<CarModelId, THREE.Object3D>();
+  private currentModelId: CarModelId = 'taxi';
   private readonly wheels: THREE.Mesh[] = [];
   private readonly frontWheelPivots: THREE.Group[] = [];
   private readonly brakeLightMat: THREE.MeshStandardMaterial;
@@ -13,6 +21,8 @@ export class CarMesh {
 
   constructor() {
     this.root.add(this.body);
+    this.body.add(this.proceduralGroup);
+    this.body.add(this.customModelGroup);
 
     // Classic Mumbai Kaali-Peeli inspired sports taxi palette
     const yellowMat = new THREE.MeshStandardMaterial({
@@ -55,64 +65,64 @@ export class CarMesh {
     const lower = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.55, 4.4), blackMat);
     lower.position.y = 0.52;
     lower.castShadow = true;
-    this.body.add(lower);
+    this.proceduralGroup.add(lower);
 
     // Upper body (yellow peeli stripe & hood/trunk)
     const upper = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.32, 4.1), yellowMat);
     upper.position.y = 0.9;
     upper.castShadow = true;
-    this.body.add(upper);
+    this.proceduralGroup.add(upper);
 
     // Cabin
     const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.62, 2.05), blackMat);
     cabin.position.set(0, 1.32, -0.15);
     cabin.castShadow = true;
-    this.body.add(cabin);
+    this.proceduralGroup.add(cabin);
 
     // Yellow roof cap
     const roof = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.14, 1.85), yellowMat);
     roof.position.set(0, 1.65, -0.15);
-    this.body.add(roof);
+    this.proceduralGroup.add(roof);
 
     // Windshield & rear glass
     const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.44, 0.08), glassMat);
     windshield.position.set(0, 1.32, 0.88);
     windshield.rotation.x = -0.35;
-    this.body.add(windshield);
+    this.proceduralGroup.add(windshield);
 
     const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.42, 0.08), glassMat);
     rearGlass.position.set(0, 1.32, -1.16);
     rearGlass.rotation.x = 0.35;
-    this.body.add(rearGlass);
+    this.proceduralGroup.add(rearGlass);
 
     // Sporty rear spoiler
     const wing = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.09, 0.36), blackMat);
     wing.position.set(0, 1.35, -1.95);
-    this.body.add(wing);
+    this.proceduralGroup.add(wing);
     const strutL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.35, 0.2), chromeMat);
     strutL.position.set(-0.65, 1.15, -1.92);
     const strutR = strutL.clone();
     strutR.position.x = 0.65;
-    this.body.add(strutL, strutR);
+    this.proceduralGroup.add(strutL, strutR);
 
     // Taxi roof sign
     const sign = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.22, 0.3), this.taxiSignMat);
     sign.position.set(0, 1.82, 0.05);
-    this.body.add(sign);
+    this.proceduralGroup.add(sign);
 
     // Headlights (front is +Z)
     const hlL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.1), headLightMat);
     hlL.position.set(-0.68, 0.78, 2.18);
     const hlR = hlL.clone();
     hlR.position.x = 0.68;
-    this.body.add(hlL, hlR);
+    this.proceduralGroup.add(hlL, hlR);
 
     // Tail / brake lights (rear is -Z)
     const blL = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.18, 0.1), this.brakeLightMat);
     blL.position.set(-0.66, 0.82, -2.18);
     const blR = blL.clone();
     blR.position.x = 0.66;
-    this.body.add(blL, blR);
+    this.proceduralGroup.add(blL, blR);
 
     // Exhaust pipes + nitro flames
     const exhaustGeom = new THREE.CylinderGeometry(0.1, 0.1, 0.3, 8);
@@ -121,7 +131,7 @@ export class CarMesh {
     exL.position.set(-0.55, 0.38, -2.25);
     const exR = exL.clone();
     exR.position.x = 0.55;
-    this.body.add(exL, exR);
+    this.proceduralGroup.add(exL, exR);
 
     const flameGeom = new THREE.ConeGeometry(0.18, 1.5, 8);
     flameGeom.rotateX(-Math.PI / 2);
@@ -160,7 +170,7 @@ export class CarMesh {
       pivot.add(wheel);
       this.wheels.push(wheel);
       if (isFront) this.frontWheelPivots.push(pivot);
-      this.root.add(pivot);
+      this.proceduralGroup.add(pivot);
     }
 
     // Floating 3D GPS arrow above car roof
@@ -186,6 +196,74 @@ export class CarMesh {
     this.gpsArrow.add(arrowShaft, arrowHead);
     this.gpsArrow.position.set(0, 3.6, 0);
     this.root.add(this.gpsArrow);
+  }
+
+  public async setCarModel(id: CarModelId): Promise<void> {
+    this.currentModelId = id;
+    this.customModelGroup.clear();
+
+    if (id === 'taxi') {
+      this.proceduralGroup.visible = true;
+      return;
+    }
+
+    let model = this.modelCache.get(id);
+    if (!model) {
+      if (id === 'lamborghini') {
+        const loader = new GLTFLoader();
+        const gltf = await loader.loadAsync('/models/cars/lamborghini_aventador.glb');
+        model = this.normalizeCarModel(gltf.scene);
+      } else {
+        const loader = new FBXLoader();
+        loader.setResourcePath('/models/cars/cadillac_ct5/');
+        const fbx = await loader.loadAsync('/models/cars/cadillac_ct5/FINAL_MODEL_CT5.fbx');
+        model = this.normalizeCarModel(fbx);
+      }
+      this.modelCache.set(id, model);
+    }
+
+    if (this.currentModelId === id) {
+      this.proceduralGroup.visible = false;
+      this.customModelGroup.add(model);
+    }
+  }
+
+  private normalizeCarModel(raw: THREE.Object3D): THREE.Group {
+    const wrapper = new THREE.Group();
+    raw.updateMatrixWorld(true);
+
+    const box = new THREE.Box3().setFromObject(raw);
+    const size = box.getSize(new THREE.Vector3());
+
+    // Ensure car length faces +Z (if wider along X than Z, rotate 90 deg)
+    if (size.x > size.z * 1.1) {
+      raw.rotation.y += Math.PI / 2;
+      raw.updateMatrixWorld(true);
+      box.setFromObject(raw);
+      box.getSize(size);
+    }
+
+    const targetLength = 4.6;
+    const scale = targetLength / Math.max(0.01, size.z);
+    raw.scale.multiplyScalar(scale);
+    raw.updateMatrixWorld(true);
+
+    box.setFromObject(raw);
+    const center = box.getCenter(new THREE.Vector3());
+    raw.position.x -= center.x;
+    raw.position.z -= center.z;
+    raw.position.y -= box.min.y;
+
+    raw.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        const m = obj as THREE.Mesh;
+        m.castShadow = true;
+        m.receiveShadow = true;
+      }
+    });
+
+    wrapper.add(raw);
+    return wrapper;
   }
 
   public updateVisuals(params: {
