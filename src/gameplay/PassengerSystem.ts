@@ -30,6 +30,8 @@ export class PassengerSystem {
   public readonly group = new THREE.Group();
   public active: ActivePassenger | null = null;
   public currentPickup: Vec2;
+  public goingHome = false;
+  public readonly garagePoint: Vec2;
   private readonly nav: CityNav;
   private readonly pickupRadius = 11.0;
   private readonly dropoffRadius = 12.5;
@@ -41,6 +43,7 @@ export class PassengerSystem {
 
   constructor(nav: CityNav) {
     this.nav = nav;
+    this.garagePoint = { x: nav.playerSpawn.x, z: nav.playerSpawn.z };
     this.currentPickup = this.pickRandomPoint(nav.pickupPoints, { x: nav.playerSpawn.x, z: nav.playerSpawn.z }, 80, 360);
 
     // Pulsing ground zone ring
@@ -110,11 +113,30 @@ export class PassengerSystem {
 
   public reset(playerX: number, playerZ: number) {
     this.active = null;
+    this.goingHome = false;
     this.currentPickup = this.pickRandomPoint(this.nav.pickupPoints, { x: playerX, z: playerZ }, 80, 360);
     this.syncBeaconVisuals();
   }
 
+  public startGoingHome() {
+    this.active = null;
+    this.goingHome = true;
+    this.syncBeaconVisuals();
+  }
+
+  public finishGoingHome(playerX: number, playerZ: number) {
+    this.goingHome = false;
+    this.active = null;
+    this.currentPickup = this.pickRandomPoint(this.nav.pickupPoints, { x: playerX, z: playerZ }, 80, 360);
+    this.syncBeaconVisuals();
+  }
+
+  public isAtGarage(playerX: number, playerZ: number): boolean {
+    return Math.hypot(playerX - this.garagePoint.x, playerZ - this.garagePoint.z) <= this.dropoffRadius + 2;
+  }
+
   public getTargetPoint(): Vec2 {
+    if (this.goingHome) return this.garagePoint;
     return this.active ? this.active.home : this.currentPickup;
   }
 
@@ -143,6 +165,10 @@ export class PassengerSystem {
     this.figureGroup.position.y = Math.abs(Math.sin(timeSec * 6)) * 0.45;
     this.homePin.rotation.y = timeSec * 1.4;
     this.homePin.position.y = Math.sin(timeSec * 3.5) * 0.55;
+
+    if (this.goingHome) {
+      return res;
+    }
 
     if (!this.active) {
       if (dist <= this.pickupRadius) {
@@ -189,9 +215,9 @@ export class PassengerSystem {
   }
 
   private syncBeaconVisuals() {
-    const isDropoff = this.active !== null;
+    const isDropoff = this.active !== null || this.goingHome;
     const target = this.getTargetPoint();
-    const color = isDropoff ? '#ffbe0b' : '#22c55e';
+    const color = this.goingHome ? '#38bdf8' : this.active !== null ? '#ffbe0b' : '#22c55e';
 
     this.ringMesh.position.set(target.x, 0.28, target.z);
     (this.ringMesh.material as THREE.MeshBasicMaterial).color.set(color);

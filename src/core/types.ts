@@ -22,7 +22,7 @@ export interface MumbaiNavData {
   cells: string; // base64 uint8
 }
 
-export type GamePhase = 'loading' | 'title' | 'playing' | 'paused' | 'gameover';
+export type GamePhase = 'loading' | 'title' | 'playing' | 'going_home' | 'paused' | 'gameover';
 
 export interface ActivePassenger {
   pickup: Vec2;
@@ -42,6 +42,7 @@ export interface HudSnapshot {
   score: number;
   highScore: number;
   deliveries: number;
+  day: number;
   combo: number;
   sessionTime: number;
   hasPassenger: boolean;

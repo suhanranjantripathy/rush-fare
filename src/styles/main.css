@@ -304,6 +304,16 @@ body {
   animation: pulse 0.7s infinite alternate;
 }
 
+.arcade-timer.home-mode {
+  color: #38bdf8;
+  font-size: 16px;
+}
+
+.target-banner.going-home {
+  background: rgba(14, 116, 144, 0.88);
+  border-color: rgba(56, 189, 248, 0.9);
+}
+
 .hud-center-timer {
   display: flex;
   flex-direction: column;

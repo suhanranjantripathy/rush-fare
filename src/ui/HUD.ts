@@ -17,6 +17,7 @@ export class HUD {
 
   private scoreEl: HTMLElement;
   private deliveriesEl: HTMLElement;
+  private dayEl: HTMLElement;
   private timerEl: HTMLElement;
   private targetLabelEl: HTMLElement;
   private targetDistEl: HTMLElement;
@@ -80,10 +81,11 @@ export class HUD {
       <!-- Playing HUD (Horizon-style Arcade Layout) -->
       <div class="hud hidden" id="playing-hud">
         <div class="hud-top">
-          <!-- Top-Left: Fare, Drops, Timer & Floating Transparent Minimap -->
+          <!-- Top-Left: Fare, Drops, Day, Timer & Floating Transparent Minimap -->
           <div class="hud-left">
             <div class="arcade-score-row">
               <span class="arcade-score" id="hud-score">₹0</span>
+              <span class="arcade-drops">DAY <strong id="hud-day">1</strong></span>
               <span class="arcade-drops">DROPS <strong id="hud-deliveries">0</strong></span>
             </div>
             <div class="arcade-timer" id="hud-timer">01' 30"</div>
@@ -189,6 +191,7 @@ export class HUD {
 
     this.scoreEl = root.querySelector('#hud-score')!;
     this.deliveriesEl = root.querySelector('#hud-deliveries')!;
+    this.dayEl = root.querySelector('#hud-day')!;
     this.timerEl = root.querySelector('#hud-timer')!;
     this.targetLabelEl = root.querySelector('#hud-target-label')!;
     this.targetDistEl = root.querySelector('#hud-target-dist')!;
@@ -294,7 +297,10 @@ export class HUD {
   public update(snap: HudSnapshot) {
     this.loadingOverlay.classList.toggle('hidden', snap.phase !== 'loading');
     this.titleOverlay.classList.toggle('hidden', snap.phase !== 'title');
-    this.playingHud.classList.toggle('hidden', snap.phase !== 'playing' && snap.phase !== 'paused');
+    this.playingHud.classList.toggle(
+      'hidden',
+      snap.phase !== 'playing' && snap.phase !== 'going_home' && snap.phase !== 'paused'
+    );
     this.pauseOverlay.classList.toggle('hidden', snap.phase !== 'paused');
     this.gameOverOverlay.classList.toggle('hidden', snap.phase !== 'gameover');
 
@@ -304,14 +310,29 @@ export class HUD {
 
     this.scoreEl.textContent = `₹${snap.score.toLocaleString()}`;
     this.deliveriesEl.textContent = String(snap.deliveries);
-    const mins = Math.floor(snap.sessionTime / 60);
-    const secs = snap.sessionTime % 60;
-    this.timerEl.textContent = `${String(mins).padStart(2, '0')}' ${String(secs).padStart(2, '0')}"`;
-    this.timerEl.classList.toggle('danger', snap.sessionTime <= 15);
+    this.dayEl.textContent = String(snap.day);
 
-    this.targetLabelEl.textContent = snap.hasPassenger ? `→ ${snap.passengerLabel}` : 'Pickup Passenger';
+    const isGoingHome = snap.phase === 'going_home';
+    if (isGoingHome) {
+      this.timerEl.textContent = 'DRIVE HOME';
+      this.timerEl.classList.remove('danger');
+      this.timerEl.classList.add('home-mode');
+    } else {
+      const mins = Math.floor(snap.sessionTime / 60);
+      const secs = snap.sessionTime % 60;
+      this.timerEl.textContent = `${String(mins).padStart(2, '0')}' ${String(secs).padStart(2, '0')}"`;
+      this.timerEl.classList.toggle('danger', snap.sessionTime <= 15);
+      this.timerEl.classList.remove('home-mode');
+    }
+
+    this.targetLabelEl.textContent = isGoingHome
+      ? '🏠 Drive Home'
+      : snap.hasPassenger
+      ? `→ ${snap.passengerLabel}`
+      : 'Pickup Passenger';
     this.targetDistEl.textContent = `${snap.targetDistM}m`;
-    this.targetLabelEl.parentElement?.classList.toggle('has-passenger', snap.hasPassenger);
+    this.targetLabelEl.parentElement?.classList.toggle('has-passenger', snap.hasPassenger && !isGoingHome);
+    this.targetLabelEl.parentElement?.classList.toggle('going-home', isGoingHome);
 
     this.fareTimerWrap.classList.toggle('hidden', !snap.hasPassenger);
     if (snap.hasPassenger) {

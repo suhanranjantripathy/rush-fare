@@ -38,10 +38,12 @@ export class Game {
   private passengers: PassengerSystem | null = null;
 
   private phase: GamePhase = 'loading';
+  private phaseBeforePause: GamePhase = 'playing';
   private loadProgress = 0;
   private score = 0;
   private highScore = 0;
   private deliveries = 0;
+  private day = 1;
   private combo = 0;
   private sessionTime = 90;
   private toastText = '';
@@ -215,12 +217,13 @@ export class Game {
   }
 
   public togglePause() {
-    if (this.phase === 'playing') {
+    if (this.phase === 'playing' || this.phase === 'going_home') {
+      this.phaseBeforePause = this.phase;
       this.phase = 'paused';
       this.audio.update(0, false, false, false);
       this.pushHud(true);
     } else if (this.phase === 'paused') {
-      this.phase = 'playing';
+      this.phase = this.phaseBeforePause;
       this.lastFrameMs = performance.now();
       this.pushHud(true);
     }
@@ -240,6 +243,7 @@ export class Game {
     this.physics.nitro = 70;
     this.score = 0;
     this.deliveries = 0;
+    this.day = 1;
     this.combo = 0;
     this.sessionTime = 90;
     this.passengers.reset(sp.x, sp.z);
@@ -316,7 +320,7 @@ export class Game {
       this.city.updateWater(this.timeSec);
     }
 
-    if (this.phase === 'playing' && this.nav && this.passengers) {
+    if ((this.phase === 'playing' || this.phase === 'going_home') && this.nav && this.passengers) {
       const ctrl = this.input.getState();
       if (ctrl.reset) this.respawnCar();
 
@@ -331,40 +335,56 @@ export class Game {
       }
       this.updateSparks(dt);
 
-      // Update passenger loop
-      const pr = this.passengers.update(dt, this.timeSec, this.physics.x, this.physics.z, this.combo);
-      if (pr.pickedUp) {
-        this.audio.playPickup();
-        this.showToast(`Passenger aboard! Race to ${pr.label}`);
-      } else if (pr.delivered) {
-        this.deliveries++;
-        this.combo++;
-        this.score += pr.payout;
-        this.sessionTime += pr.bonusTime;
-        this.physics.nitro = Math.min(100, this.physics.nitro + 30);
-        if (this.score > this.highScore) {
-          this.highScore = this.score;
-          try {
-            localStorage.setItem(HIGH_SCORE_KEY, String(this.highScore));
-          } catch {
-            // ignore
+      if (this.phase === 'playing') {
+        // Update passenger loop
+        const pr = this.passengers.update(dt, this.timeSec, this.physics.x, this.physics.z, this.combo);
+        if (pr.pickedUp) {
+          this.audio.playPickup();
+          this.showToast(`Passenger aboard! Race to ${pr.label}`);
+        } else if (pr.delivered) {
+          this.deliveries++;
+          this.combo++;
+          this.score += pr.payout;
+          this.sessionTime += pr.bonusTime;
+          this.physics.nitro = Math.min(100, this.physics.nitro + 30);
+          if (this.score > this.highScore) {
+            this.highScore = this.score;
+            try {
+              localStorage.setItem(HIGH_SCORE_KEY, String(this.highScore));
+            } catch {
+              // ignore
+            }
           }
+          this.audio.playDropoff();
+          this.showToast(`Delivered! +₹${pr.payout}  +${pr.bonusTime}s`);
+        } else if (pr.timedOut) {
+          this.combo = 0;
+          this.audio.playFail();
+          this.showToast('Passenger left! Hurry next fare!');
         }
-        this.audio.playDropoff();
-        this.showToast(`Delivered! +₹${pr.payout}  +${pr.bonusTime}s`);
-      } else if (pr.timedOut) {
-        this.combo = 0;
-        this.audio.playFail();
-        this.showToast('Passenger left! Hurry next fare!');
-      }
 
-      // Session countdown
-      this.sessionTime -= dt;
-      if (this.sessionTime <= 0) {
-        this.sessionTime = 0;
-        this.phase = 'gameover';
-        this.audio.update(0, false, false, false);
-        this.pushHud(true);
+        // Session countdown -> Drive Home to start next day
+        this.sessionTime -= dt;
+        if (this.sessionTime <= 0) {
+          this.sessionTime = 0;
+          this.combo = 0;
+          this.phase = 'going_home';
+          this.passengers.startGoingHome();
+          this.showToast(`Shift Over! Drive HOME for Day ${this.day + 1}!`);
+          this.pushHud(true);
+        }
+      } else if (this.phase === 'going_home') {
+        this.passengers.update(dt, this.timeSec, this.physics.x, this.physics.z, this.combo);
+        if (this.passengers.isAtGarage(this.physics.x, this.physics.z)) {
+          this.day++;
+          this.sessionTime = 90;
+          this.physics.nitro = 100;
+          this.phase = 'playing';
+          this.passengers.finishGoingHome(this.physics.x, this.physics.z);
+          this.audio.playDropoff();
+          this.showToast(`Day ${this.day} Started! Nitro Full!`);
+          this.pushHud(true);
+        }
       }
 
       // Update car visuals & audio
@@ -467,6 +487,7 @@ export class Game {
       score: this.score,
       highScore: this.highScore,
       deliveries: this.deliveries,
+      day: this.day,
       combo: this.combo,
       sessionTime: Math.ceil(this.sessionTime),
       hasPassenger: act !== null,
