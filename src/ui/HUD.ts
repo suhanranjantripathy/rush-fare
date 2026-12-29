@@ -30,6 +30,7 @@ export class HUD {
   private driftBadge: HTMLElement;
   private toastEl: HTMLElement;
   private muteBtn: HTMLElement;
+  private fullscreenBtn: HTMLElement;
   private highScoreTitleEl: HTMLElement;
   private finalScoreEl: HTMLElement;
   private finalDeliveriesEl: HTMLElement;
@@ -106,6 +107,7 @@ export class HUD {
             <div class="hud-actions">
               <button class="icon-btn" id="btn-reset" aria-label="Reset car" title="Reset car (R)">↺</button>
               <button class="icon-btn" id="btn-mute" aria-label="Toggle audio" title="Toggle audio">🔊</button>
+              <button class="icon-btn" id="btn-fullscreen" aria-label="Toggle fullscreen" title="Fullscreen (F)">⛶</button>
               <button class="icon-btn" id="btn-pause" aria-label="Pause game" title="Pause (P)">⏸</button>
             </div>
             <div class="speed-block">
@@ -200,6 +202,7 @@ export class HUD {
     this.driftBadge = root.querySelector('#drift-badge')!;
     this.toastEl = root.querySelector('#hud-toast')!;
     this.muteBtn = root.querySelector('#btn-mute')!;
+    this.fullscreenBtn = root.querySelector('#btn-fullscreen')!;
     this.highScoreTitleEl = root.querySelector('#title-high-score')!;
     this.finalScoreEl = root.querySelector('#final-score')!;
     this.finalDeliveriesEl = root.querySelector('#final-deliveries')!;
@@ -232,6 +235,9 @@ export class HUD {
     this.root.querySelector('#btn-restart-pause')!.addEventListener('click', () => this.game.startGame());
     this.root.querySelector('#btn-pause')!.addEventListener('click', () => this.game.togglePause());
     this.root.querySelector('#btn-mute')!.addEventListener('click', () => this.game.toggleMute());
+    this.fullscreenBtn.addEventListener('click', () => this.toggleFullscreen());
+    document.addEventListener('fullscreenchange', () => this.syncFullscreenBtn());
+    document.addEventListener('webkitfullscreenchange', () => this.syncFullscreenBtn());
     this.root.querySelector('#btn-reset')!.addEventListener('click', () => this.game.input.triggerReset());
 
     const carPills = this.root.querySelectorAll<HTMLButtonElement>('#car-picker .car-pill');
@@ -251,6 +257,33 @@ export class HUD {
     this.bindHold(this.root.querySelector('#touch-brake')!, (v) => this.game.input.setTouchBrake(v));
     this.bindHold(this.root.querySelector('#touch-drift')!, (v) => this.game.input.setTouchDrift(v));
     this.bindHold(this.root.querySelector('#touch-nitro')!, (v) => this.game.input.setTouchNitro(v));
+  }
+
+  private toggleFullscreen() {
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+    const rootEl = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    };
+
+    const isFs = Boolean(doc.fullscreenElement || doc.webkitFullscreenElement);
+    if (!isFs) {
+      const req = rootEl.requestFullscreen?.bind(rootEl) || rootEl.webkitRequestFullscreen?.bind(rootEl);
+      Promise.resolve(req?.()).catch(() => {});
+    } else {
+      const exit = doc.exitFullscreen?.bind(doc) || doc.webkitExitFullscreen?.bind(doc);
+      Promise.resolve(exit?.()).catch(() => {});
+    }
+  }
+
+  private syncFullscreenBtn() {
+    const doc = document as Document & { webkitFullscreenElement?: Element | null };
+    const isFs = Boolean(doc.fullscreenElement || doc.webkitFullscreenElement);
+    this.fullscreenBtn.textContent = isFs ? '✕' : '⛶';
+    this.fullscreenBtn.setAttribute('aria-label', isFs ? 'Exit fullscreen' : 'Enter fullscreen');
+    this.fullscreenBtn.title = isFs ? 'Exit fullscreen' : 'Fullscreen';
   }
 
   public attachMinimap(minimap: Minimap) {
