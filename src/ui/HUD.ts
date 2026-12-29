@@ -80,13 +80,13 @@ export class HUD {
       <!-- Playing HUD (Horizon-style Arcade Layout) -->
       <div class="hud hidden" id="playing-hud">
         <div class="hud-top">
-          <!-- Top-Left: Fare, Drops, Timer & Minimap -->
+          <!-- Top-Left: Fare, Drops, Timer & Floating Transparent Minimap -->
           <div class="hud-left">
             <div class="arcade-score-row">
               <span class="arcade-score" id="hud-score">₹0</span>
               <span class="arcade-drops">DROPS <strong id="hud-deliveries">0</strong></span>
             </div>
-            <div class="arcade-timer" id="hud-timer">90</div>
+            <div class="arcade-timer" id="hud-timer">01' 30"</div>
             <div class="minimap-slot" id="minimap-slot"></div>
           </div>
 
@@ -304,7 +304,9 @@ export class HUD {
 
     this.scoreEl.textContent = `₹${snap.score.toLocaleString()}`;
     this.deliveriesEl.textContent = String(snap.deliveries);
-    this.timerEl.textContent = String(snap.sessionTime);
+    const mins = Math.floor(snap.sessionTime / 60);
+    const secs = snap.sessionTime % 60;
+    this.timerEl.textContent = `${String(mins).padStart(2, '0')}' ${String(secs).padStart(2, '0')}"`;
     this.timerEl.classList.toggle('danger', snap.sessionTime <= 15);
 
     this.targetLabelEl.textContent = snap.hasPassenger ? `→ ${snap.passengerLabel}` : 'Pickup Passenger';

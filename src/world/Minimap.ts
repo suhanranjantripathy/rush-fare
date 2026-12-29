@@ -27,29 +27,29 @@ export class Minimap {
       const c = nav.cells[i];
       const o = i * 4;
       if (c === 0) {
-        data[o] = 24;
-        data[o + 1] = 96;
-        data[o + 2] = 138;
-        data[o + 3] = 255;
+        // Water
+        data[o] = 56;
+        data[o + 1] = 189;
+        data[o + 2] = 248;
+        data[o + 3] = 130;
       } else if (c === 1) {
-        // Open ground / parks
-        data[o] = 54;
-        data[o + 1] = 68;
-        data[o + 2] = 62;
-        data[o + 3] = 255;
+        // Open ground (transparent so minimap floats cleanly like Horizon Chase)
+        data[o] = 0;
+        data[o + 1] = 0;
+        data[o + 2] = 0;
+        data[o + 3] = 0;
       } else if (c === 2) {
-        // Real Mumbai paved roads
-        data[o] = 22;
-        data[o + 1] = 26;
-        data[o + 2] = 33;
-        data[o + 3] = 255;
+        // Paved roads (crisp white/light-grey track lines)
+        data[o] = 241;
+        data[o + 1] = 245;
+        data[o + 2] = 249;
+        data[o + 3] = 230;
       } else {
-        // Buildings
-        const shade = Math.min(215, 115 + Math.floor(c * 0.4));
-        data[o] = shade - 8;
-        data[o + 1] = shade - 2;
-        data[o + 2] = shade + 8;
-        data[o + 3] = 255;
+        // Buildings (subtle dark blocks)
+        data[o] = 15;
+        data[o + 1] = 23;
+        data[o + 2] = 42;
+        data[o + 3] = 95;
       }
     }
     bctx.putImageData(img, 0, 0);

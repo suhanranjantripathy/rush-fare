@@ -21,6 +21,21 @@ export class CarMesh {
 
   constructor() {
     this.root.add(this.body);
+
+    // Crisp ground contact shadow (always visible even when dynamic shadowMap is off on mobile)
+    const shadowPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.4, 9.4),
+      new THREE.MeshBasicMaterial({
+        color: '#060913',
+        transparent: true,
+        opacity: 0.45,
+        depthWrite: false,
+      })
+    );
+    shadowPlane.rotation.x = -Math.PI / 2;
+    shadowPlane.position.y = 0.03;
+    this.root.add(shadowPlane);
+
     this.proceduralGroup.scale.setScalar(1.85);
     this.body.add(this.proceduralGroup);
     this.body.add(this.customModelGroup);

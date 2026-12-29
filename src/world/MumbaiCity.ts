@@ -97,7 +97,8 @@ function toTexture(canvas: HTMLCanvasElement, srgb = false, clampU = false): THR
   tex.wrapS = clampU ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  const isMobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
+  tex.anisotropy = isMobile ? 2 : 8;
   return tex;
 }
 
@@ -410,6 +411,7 @@ export async function loadMumbaiCity(
   _nav?: CityNav
 ): Promise<LoadedCity> {
   onProgress?.(0.2);
+  const isMobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
   const layout = generateProceduralCity();
   const group = new THREE.Group();
 
@@ -420,10 +422,14 @@ export async function loadMumbaiCity(
   sidewalkPBR.bumpMap.repeat.set(140, 140);
   const groundMat = new THREE.MeshStandardMaterial({
     map: sidewalkPBR.map,
-    roughnessMap: sidewalkPBR.roughnessMap,
-    bumpMap: sidewalkPBR.bumpMap,
-    bumpScale: 0.14,
-    roughness: 1.0,
+    ...(isMobile
+      ? { roughness: 0.92 }
+      : {
+          roughnessMap: sidewalkPBR.roughnessMap,
+          bumpMap: sidewalkPBR.bumpMap,
+          bumpScale: 0.14,
+          roughness: 1.0,
+        }),
     metalness: 0.04,
   });
 
@@ -484,10 +490,14 @@ export async function loadMumbaiCity(
   const roadPBR = createRoadPBR();
   const roadMat = new THREE.MeshStandardMaterial({
     map: roadPBR.map,
-    roughnessMap: roadPBR.roughnessMap,
-    bumpMap: roadPBR.bumpMap,
-    bumpScale: 0.12,
-    roughness: 1.0,
+    ...(isMobile
+      ? { roughness: 0.85 }
+      : {
+          roughnessMap: roadPBR.roughnessMap,
+          bumpMap: roadPBR.bumpMap,
+          bumpScale: 0.12,
+          roughness: 1.0,
+        }),
     metalness: 0.06,
   });
   const interMat = new THREE.MeshStandardMaterial({

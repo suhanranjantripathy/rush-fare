@@ -50,6 +50,8 @@ export class Game {
   private rafId = 0;
   private lastFrameMs = 0;
   private lastHudPushMs = 0;
+  private lastMinimapMs = 0;
+  private readonly isMobile: boolean;
   private camPos = new THREE.Vector3();
   private camLook = new THREE.Vector3();
   private screenShake = 0;
@@ -73,17 +75,22 @@ export class Game {
       this.highScore = 0;
     }
 
+    this.isMobile =
+      window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
+
     this.renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: !this.isMobile,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.25 : 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.enabled = !this.isMobile;
+    if (!this.isMobile) {
+      this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    }
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
+    this.renderer.toneMappingExposure = 1.12;
 
     this.camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.5, 2400);
 
@@ -417,15 +424,18 @@ export class Game {
         this.camera.updateProjectionMatrix();
       }
 
-      // Minimap render
-      this.minimap?.render(
-        this.physics.x,
-        this.physics.z,
-        this.physics.heading,
-        target.x,
-        target.z,
-        this.passengers.active !== null
-      );
+      // Minimap render (throttled to ~15fps to save mobile CPU/compositor)
+      if (nowMs - this.lastMinimapMs > 66) {
+        this.minimap?.render(
+          this.physics.x,
+          this.physics.z,
+          this.physics.heading,
+          target.x,
+          target.z,
+          this.passengers.active !== null
+        );
+        this.lastMinimapMs = nowMs;
+      }
     } else if (this.phase === 'title' || this.phase === 'loading') {
       // Sweeping hero orbit around Mumbai skyline
       const r = 420;
@@ -478,7 +488,7 @@ export class Game {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.25 : 2));
   };
 
   public dispose() {

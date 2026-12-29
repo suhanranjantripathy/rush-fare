@@ -318,16 +318,15 @@ body {
 }
 
 .target-banner {
-  background: rgba(15, 23, 42, 0.78);
-  border: 1px solid rgba(74, 222, 128, 0.65);
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px solid rgba(74, 222, 128, 0.75);
   border-radius: 99px;
   padding: 5px 14px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
   display: flex;
   gap: 8px;
   align-items: center;
-  backdrop-filter: blur(6px);
 }
 
 .target-banner.has-passenger {
@@ -383,7 +382,7 @@ body {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: rgba(15, 23, 42, 0.68);
+  background: rgba(15, 23, 42, 0.78);
   border: 1px solid var(--border-glass);
   color: var(--text);
   font-size: 15px;
@@ -391,33 +390,44 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(6px);
 }
 
 .minimap-slot {
-  border-radius: 12px;
+  border-radius: 10px;
   overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-  background: rgba(15, 23, 42, 0.78);
+  background: transparent;
 }
 
 .minimap-canvas {
   display: block;
   width: 124px;
   height: 124px;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
 }
 
 .toast {
   align-self: center;
-  background: rgba(11, 17, 32, 0.9);
-  border: 1px solid rgba(255, 190, 11, 0.7);
-  color: #fef3c7;
-  padding: 7px 18px;
-  border-radius: 99px;
+  position: relative;
+  background: #ffffff;
+  color: #0b1120;
+  padding: 7px 16px;
+  border-radius: 12px;
   font-size: 13px;
-  font-weight: 700;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.toast::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 24px;
+  border-width: 8px 8px 0 0;
+  border-style: solid;
+  border-color: #ffffff transparent transparent transparent;
 }
 
 /* Top-Right Speedometer & Segmented Tach/Nitro */
@@ -455,7 +465,11 @@ body {
   display: flex;
   align-items: flex-end;
   gap: 3px;
-  height: 22px;
+  height: 26px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.88);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
 .tach-seg {
@@ -490,11 +504,14 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.88);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
 .nitro-icon {
   font-size: 13px;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
 }
 
 .nitro-segs {
@@ -506,18 +523,25 @@ body {
   width: 9px;
   height: 12px;
   border-radius: 2px;
-  background: rgba(15, 23, 42, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.14);
 }
 
-.nitro-seg.on {
-  background: linear-gradient(180deg, #38bdf8, #0284c7);
-  border-color: #bae6fd;
+.nitro-seg.on:nth-child(1),
+.nitro-seg.on:nth-child(2) {
+  background: #ef4444;
+}
+.nitro-seg.on:nth-child(3),
+.nitro-seg.on:nth-child(4),
+.nitro-seg.on:nth-child(5) {
+  background: #f97316;
+}
+.nitro-seg.on:nth-child(n+6) {
+  background: #facc15;
 }
 
 .nitro-seg.boosting {
-  background: linear-gradient(180deg, #fef08a, #f97316);
-  border-color: #ffffff;
+  background: #38bdf8 !important;
+  box-shadow: 0 0 6px #38bdf8;
 }
 
 .drift-badge {
@@ -569,11 +593,10 @@ body {
 }
 
 .touch-btn {
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.16);
+  border: 2px solid rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.2);
   color: #fff;
   font-weight: 800;
-  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
