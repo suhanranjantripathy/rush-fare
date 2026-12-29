@@ -233,15 +233,15 @@ body {
   color: var(--accent);
 }
 
-/* In-Game HUD */
+/* In-Game HUD (Horizon-style Arcade Layout) */
 .hud {
   position: fixed;
   inset: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
-    max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   pointer-events: none;
 }
 
@@ -252,33 +252,56 @@ body {
   gap: 12px;
 }
 
-.hud-stat-group {
-  display: flex;
-  gap: 8px;
-}
-
-.stat-pill {
-  background: var(--bg-dark);
-  border: 1px solid var(--border-glass);
-  border-radius: 12px;
-  padding: 7px 12px;
+.hud-left {
   display: flex;
   flex-direction: column;
-  min-width: 72px;
-  backdrop-filter: blur(6px);
+  align-items: flex-start;
+  gap: 4px;
 }
 
-.stat-pill .label {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1.2px;
-  color: var(--muted);
+.arcade-score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
 
-.stat-pill .value {
-  font-size: 18px;
+.arcade-score {
+  font-size: 32px;
+  font-weight: 900;
+  font-style: italic;
+  color: #ffffff;
+  letter-spacing: -0.5px;
+  line-height: 1;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+}
+
+.arcade-drops {
+  font-size: 13px;
   font-weight: 800;
+  font-style: italic;
   color: var(--accent);
+  letter-spacing: 0.8px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+.arcade-drops strong {
+  color: #ffffff;
+  font-size: 16px;
+}
+
+.arcade-timer {
+  font-size: 20px;
+  font-weight: 900;
+  font-style: italic;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+  margin-bottom: 4px;
+}
+
+.arcade-timer.danger {
+  color: #f87171;
+  animation: pulse 0.7s infinite alternate;
 }
 
 .hud-center-timer {
@@ -286,23 +309,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 5px;
-}
-
-.session-timer {
-  font-size: 30px;
-  font-weight: 900;
-  line-height: 1;
-  background: var(--bg-dark);
-  border: 1px solid var(--border-glass);
-  padding: 6px 18px;
-  border-radius: 14px;
-  backdrop-filter: blur(6px);
-}
-
-.session-timer.danger {
-  color: var(--danger);
-  border-color: rgba(239, 68, 68, 0.7);
-  animation: pulse 0.7s infinite alternate;
+  margin-top: 2px;
 }
 
 @keyframes pulse {
@@ -311,30 +318,31 @@ body {
 }
 
 .target-banner {
-  background: rgba(22, 101, 52, 0.88);
-  border: 1px solid rgba(74, 222, 128, 0.55);
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(74, 222, 128, 0.65);
   border-radius: 99px;
-  padding: 4px 12px;
-  font-size: 11px;
+  padding: 5px 14px;
+  font-size: 12px;
   font-weight: 700;
   display: flex;
   gap: 8px;
   align-items: center;
+  backdrop-filter: blur(6px);
 }
 
 .target-banner.has-passenger {
-  background: rgba(146, 64, 14, 0.9);
-  border-color: rgba(255, 190, 11, 0.7);
+  background: rgba(120, 53, 15, 0.82);
+  border-color: rgba(255, 190, 11, 0.75);
 }
 
 .fare-timer-bar {
   position: relative;
-  width: 150px;
+  width: 160px;
   height: 14px;
   background: rgba(0, 0, 0, 0.65);
   border-radius: 99px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 .fare-timer-fill {
@@ -358,7 +366,7 @@ body {
   text-shadow: 0 1px 2px #000;
 }
 
-.hud-right-top {
+.hud-right {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -372,13 +380,13 @@ body {
 }
 
 .icon-btn {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
-  background: var(--bg-dark);
+  background: rgba(15, 23, 42, 0.68);
   border: 1px solid var(--border-glass);
   color: var(--text);
-  font-size: 16px;
+  font-size: 15px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -387,45 +395,129 @@ body {
 }
 
 .minimap-slot {
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.24);
+  border: 2px solid rgba(255, 255, 255, 0.3);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-  background: #0f172a;
+  background: rgba(15, 23, 42, 0.78);
 }
 
 .minimap-canvas {
   display: block;
-  width: 132px;
-  height: 132px;
+  width: 124px;
+  height: 124px;
 }
 
 .toast {
   align-self: center;
   background: rgba(11, 17, 32, 0.9);
-  border: 1px solid rgba(255, 190, 11, 0.65);
+  border: 1px solid rgba(255, 190, 11, 0.7);
   color: #fef3c7;
-  padding: 8px 18px;
+  padding: 7px 18px;
   border-radius: 99px;
   font-size: 13px;
   font-weight: 700;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 
-/* Bottom Row: Touch + Speedometer */
-.hud-bottom {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.gauge-cluster {
-  margin: 0 auto;
+/* Top-Right Speedometer & Segmented Tach/Nitro */
+.speed-block {
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.speed-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.speed-readout span {
+  font-size: 38px;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+}
+
+.speed-readout small {
+  font-size: 12px;
+  font-weight: 800;
+  font-style: italic;
+  color: #e2e8f0;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+.tach-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 22px;
+}
+
+.tach-seg {
+  width: 8px;
+  border-radius: 2px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: background 0.06s ease;
+}
+
+.tach-seg:nth-child(1) { height: 7px; }
+.tach-seg:nth-child(2) { height: 8px; }
+.tach-seg:nth-child(3) { height: 9px; }
+.tach-seg:nth-child(4) { height: 10px; }
+.tach-seg:nth-child(5) { height: 11px; }
+.tach-seg:nth-child(6) { height: 12px; }
+.tach-seg:nth-child(7) { height: 13px; }
+.tach-seg:nth-child(8) { height: 14px; }
+.tach-seg:nth-child(9) { height: 15px; }
+.tach-seg:nth-child(10) { height: 16px; }
+.tach-seg:nth-child(11) { height: 18px; }
+.tach-seg:nth-child(12) { height: 19px; }
+.tach-seg:nth-child(13) { height: 21px; }
+.tach-seg:nth-child(14) { height: 22px; }
+
+.tach-seg.on { background: #38bdf8; border-color: #7dd3fc; }
+.tach-seg.on:nth-child(n+8) { background: #22d3ee; border-color: #a5f3fc; }
+.tach-seg.on:nth-child(n+11) { background: #f59e0b; border-color: #fde68a; }
+.tach-seg.on:nth-child(n+13) { background: #ec4899; border-color: #fbcfe8; }
+
+.nitro-row {
+  display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.nitro-icon {
+  font-size: 13px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+}
+
+.nitro-segs {
+  display: flex;
+  gap: 3px;
+}
+
+.nitro-seg {
+  width: 9px;
+  height: 12px;
+  border-radius: 2px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.nitro-seg.on {
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  border-color: #bae6fd;
+}
+
+.nitro-seg.boosting {
+  background: linear-gradient(180deg, #fef08a, #f97316);
+  border-color: #ffffff;
 }
 
 .drift-badge {
@@ -439,59 +531,12 @@ body {
   box-shadow: 0 0 18px rgba(249, 115, 22, 0.8);
 }
 
-.speed-readout {
-  background: var(--bg-dark);
-  border: 1px solid var(--border-glass);
-  border-radius: 14px;
-  padding: 4px 16px;
+/* Bottom Row: Horizon-style Touch Controls */
+.hud-bottom {
   display: flex;
-  align-items: baseline;
-  gap: 5px;
-  backdrop-filter: blur(6px);
-}
-
-.speed-readout span {
-  font-size: 32px;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-}
-
-.speed-readout small {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.nitro-bar {
-  position: relative;
-  width: 140px;
-  height: 12px;
-  background: rgba(11, 17, 32, 0.85);
-  border-radius: 99px;
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  overflow: hidden;
-}
-
-.nitro-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #0ea5e9, #38bdf8);
-  transition: width 0.08s linear;
-}
-
-.nitro-fill.boosting {
-  background: linear-gradient(90deg, #38bdf8, #fef08a);
-}
-
-.nitro-bar span {
-  position: absolute;
-  inset: 0;
-  font-size: 8px;
-  font-weight: 900;
-  letter-spacing: 1.5px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-shadow: 0 1px 2px #000;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 /* Mobile / Touch Controls */
@@ -501,21 +546,31 @@ body {
   pointer-events: auto;
 }
 
-.touch-right {
+.touch-left-wrap {
   flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
 }
 
-.touch-row {
+.touch-steer-row {
   display: flex;
+  gap: 12px;
+}
+
+.touch-right-wrap {
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.touch-side-col {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
 }
 
 .touch-btn {
-  border-radius: 16px;
-  border: 1.5px solid rgba(255, 255, 255, 0.26);
-  background: rgba(15, 23, 42, 0.62);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.16);
   color: #fff;
   font-weight: 800;
   backdrop-filter: blur(6px);
@@ -533,47 +588,59 @@ body {
   transform: scale(0.95);
 }
 
-.steer-btn {
+.steer-circle {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  font-size: 22px;
+}
+
+.nitro-orb {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-size: 22px;
+  background: rgba(56, 189, 248, 0.28);
+  border-color: rgba(125, 211, 252, 0.85);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+}
+
+.util-pill {
   width: 68px;
-  height: 68px;
-  font-size: 24px;
-}
-
-.pedal-btn {
-  width: 72px;
-  height: 58px;
-  font-size: 13px;
-  letter-spacing: 0.8px;
-}
-
-.gas-btn {
-  background: rgba(34, 197, 94, 0.35);
-  border-color: rgba(74, 222, 128, 0.65);
-}
-
-.brake-btn {
-  background: rgba(239, 68, 68, 0.32);
-  border-color: rgba(248, 113, 113, 0.65);
-}
-
-.util-btn {
-  width: 72px;
   height: 40px;
+  border-radius: 12px;
   font-size: 11px;
   letter-spacing: 0.8px;
 }
 
-.nitro-btn {
-  background: rgba(56, 189, 248, 0.32);
-  border-color: rgba(56, 189, 248, 0.7);
+.brake-btn {
+  background: rgba(239, 68, 68, 0.28);
+  border-color: rgba(248, 113, 113, 0.7);
 }
 
 .drift-btn {
-  background: rgba(249, 115, 22, 0.32);
+  background: rgba(249, 115, 22, 0.28);
   border-color: rgba(251, 146, 60, 0.7);
 }
 
-/* Hide touch controls on non-touch desktop unless screen is compact */
+.gas-pedal {
+  width: 68px;
+  height: 98px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  position: relative;
+}
+
+.pedal-dots {
+  width: 42px;
+  height: 70px;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.55) 4px, transparent 4.5px);
+  background-size: 21px 17px;
+  background-position: 0 0;
+}
+
+/* Subtle touch controls on non-touch desktop */
 @media (hover: hover) and (pointer: fine) and (min-width: 900px) {
   .touch-cluster {
     opacity: 0.28;
@@ -585,29 +652,37 @@ body {
 }
 
 @media (max-width: 720px) {
+  .arcade-score {
+    font-size: 24px;
+  }
   .minimap-canvas {
-    width: 94px;
-    height: 94px;
+    width: 92px;
+    height: 92px;
   }
   .title {
     font-size: 36px;
   }
-  .steer-btn {
+  .steer-circle {
+    width: 56px;
+    height: 56px;
+  }
+  .nitro-orb {
+    width: 48px;
+    height: 48px;
+    font-size: 18px;
+  }
+  .gas-pedal {
     width: 58px;
-    height: 58px;
+    height: 82px;
   }
-  .pedal-btn {
-    width: 62px;
-    height: 50px;
-  }
-  .util-btn {
-    width: 62px;
+  .util-pill {
+    width: 58px;
     height: 36px;
   }
   .speed-readout span {
-    font-size: 24px;
+    font-size: 28px;
   }
-  .nitro-bar {
-    width: 112px;
+  .tach-seg {
+    width: 6px;
   }
 }

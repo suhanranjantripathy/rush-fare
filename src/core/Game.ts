@@ -183,11 +183,6 @@ export class Game {
       this.phase = 'title';
       this.loadProgress = 1;
       this.pushHud(true);
-
-      // Load Lamborghini Aventador in background so it never blocks the title screen
-      this.carMesh.setCarModel('lamborghini').catch((err) => {
-        console.warn('Could not load Lamborghini model, using fallback taxi:', err);
-      });
     } catch (err) {
       console.error('Failed to load Mumbai assets:', err);
       this.showToast('Failed to load Mumbai city map');

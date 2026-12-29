@@ -581,9 +581,9 @@ export async function loadMumbaiCity(
   parapets.instanceMatrix.needsUpdate = true;
   group.add(parapets);
 
-  onProgress?.(0.55);
+  onProgress?.(0.85);
 
-  // 5. Load & Instance Real GLB Skyscrapers, Malls & Neighborhood Buildings
+  // 5. Stream & Instance Real GLB Skyscrapers, Malls & Neighborhood Buildings in small non-blocking batches
   const loader = new GLTFLoader();
   const allUrls = Array.from(
     new Set([
@@ -593,28 +593,11 @@ export async function loadMumbaiCity(
     ])
   );
 
-  let loadedCount = 0;
-  const templateMap = new Map<string, BuildingTemplate>();
-  await Promise.all(
-    allUrls.map(async (u) => {
-      try {
-        const tpl = await loadBuildingTemplate(loader, u);
-        templateMap.set(u, tpl);
-      } catch (err) {
-        console.warn(`Failed to load building model ${u}:`, err);
-      } finally {
-        loadedCount++;
-        onProgress?.(0.55 + (loadedCount / allUrls.length) * 0.38);
-      }
-    })
-  );
-
-  // Group building placements by GLB template URL
+  // Group building placements by GLB template URL upfront
   const placementsByUrl = new Map<string, BuildingSpec[]>();
   for (const b of layout.buildings) {
     const pool = DISTRICT_MODELS[b.district];
     const url = pool[b.variant % pool.length];
-    if (!templateMap.has(url)) continue;
     let list = placementsByUrl.get(url);
     if (!list) {
       list = [];
@@ -630,37 +613,53 @@ export async function loadMumbaiCity(
   const scl = new THREE.Vector3();
   const euler = new THREE.Euler();
 
-  for (const [url, list] of placementsByUrl.entries()) {
-    const tpl = templateMap.get(url)!;
-    const count = list.length;
-    if (count === 0) continue;
+  const streamBuildings = async () => {
+    const batchSize = 2;
+    for (let idx = 0; idx < allUrls.length; idx += batchSize) {
+      const batch = allUrls.slice(idx, idx + batchSize);
+      await Promise.all(
+        batch.map(async (url) => {
+          const list = placementsByUrl.get(url);
+          if (!list || list.length === 0) return;
+          try {
+            const tpl = await loadBuildingTemplate(loader, url);
+            const count = list.length;
+            for (const part of tpl.parts) {
+              const inst = new THREE.InstancedMesh(part.geometry, part.material, count);
+              inst.castShadow = true;
+              inst.receiveShadow = true;
 
-    for (const part of tpl.parts) {
-      const inst = new THREE.InstancedMesh(part.geometry, part.material, count);
-      inst.castShadow = true;
-      inst.receiveShadow = true;
+              for (let i = 0; i < count; i++) {
+                const b = list[i];
+                const fitXZ = Math.min(b.w / tpl.sizeX, b.d / tpl.sizeZ);
+                const sy =
+                  b.district === 'skyscraper'
+                    ? Math.max(fitXZ, b.h / tpl.sizeY)
+                    : fitXZ * (0.95 + b.tint * 0.35);
 
-      for (let i = 0; i < count; i++) {
-        const b = list[i];
-        const fitXZ = Math.min(b.w / tpl.sizeX, b.d / tpl.sizeZ);
-        const sy =
-          b.district === 'skyscraper'
-            ? Math.max(fitXZ, b.h / tpl.sizeY)
-            : fitXZ * (0.95 + b.tint * 0.35);
+                pos.set(b.x, 0, b.z);
+                euler.set(0, b.rotY, 0);
+                quat.setFromEuler(euler);
+                scl.set(fitXZ, sy, fitXZ);
+                instMat.compose(pos, quat, scl);
+                finalMat.multiplyMatrices(instMat, part.localMatrix);
+                inst.setMatrixAt(i, finalMat);
+              }
 
-        pos.set(b.x, 0, b.z);
-        euler.set(0, b.rotY, 0);
-        quat.setFromEuler(euler);
-        scl.set(fitXZ, sy, fitXZ);
-        instMat.compose(pos, quat, scl);
-        finalMat.multiplyMatrices(instMat, part.localMatrix);
-        inst.setMatrixAt(i, finalMat);
-      }
-
-      inst.instanceMatrix.needsUpdate = true;
-      group.add(inst);
+              inst.instanceMatrix.needsUpdate = true;
+              group.add(inst);
+            }
+          } catch (err) {
+            console.warn(`Failed to load building model ${url}:`, err);
+          }
+        })
+      );
+      // Yield to main thread between batches to keep TBT low
+      await new Promise((r) => setTimeout(r, 16));
     }
-  }
+  };
+
+  void streamBuildings();
 
   // 6. Instanced Streetlights
   if (layout.lamps.length > 0) {

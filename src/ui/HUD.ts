@@ -24,6 +24,8 @@ export class HUD {
   private fareTimerFill: HTMLElement;
   private fareTimerText: HTMLElement;
   private speedEl: HTMLElement;
+  private speedSegments: HTMLElement[] = [];
+  private nitroSegments: HTMLElement[] = [];
   private nitroFillEl: HTMLElement;
   private driftBadge: HTMLElement;
   private toastEl: HTMLElement;
@@ -59,9 +61,9 @@ export class HUD {
           <p class="subtitle">Pick up passengers across Mumbai and race them home before the clock runs out.</p>
           <div class="best-row">Best Earnings: <strong id="title-high-score">₹0</strong></div>
           <div class="car-picker" id="car-picker">
-            <button class="car-pill active" data-car="lamborghini">Lambo Aventador</button>
+            <button class="car-pill active" data-car="taxi">Kaali-Peeli</button>
+            <button class="car-pill" data-car="lamborghini">Lambo Aventador</button>
             <button class="car-pill" data-car="cadillac">Cadillac CT5</button>
-            <button class="car-pill" data-car="taxi">Kaali-Peeli</button>
           </div>
           <button class="btn-primary" id="btn-play">PLAY</button>
           <div class="controls-hint">
@@ -74,22 +76,21 @@ export class HUD {
         </div>
       </div>
 
-      <!-- Playing HUD -->
+      <!-- Playing HUD (Horizon-style Arcade Layout) -->
       <div class="hud hidden" id="playing-hud">
         <div class="hud-top">
-          <div class="hud-stat-group">
-            <div class="stat-pill">
-              <span class="label">FARE</span>
-              <span class="value" id="hud-score">₹0</span>
+          <!-- Top-Left: Fare, Drops, Timer & Minimap -->
+          <div class="hud-left">
+            <div class="arcade-score-row">
+              <span class="arcade-score" id="hud-score">₹0</span>
+              <span class="arcade-drops">DROPS <strong id="hud-deliveries">0</strong></span>
             </div>
-            <div class="stat-pill">
-              <span class="label">DROPS</span>
-              <span class="value" id="hud-deliveries">0</span>
-            </div>
+            <div class="arcade-timer" id="hud-timer">90</div>
+            <div class="minimap-slot" id="minimap-slot"></div>
           </div>
 
+          <!-- Top-Center: Passenger Target & Fare Bar -->
           <div class="hud-center-timer">
-            <div class="session-timer" id="hud-timer">90</div>
             <div class="target-banner" id="hud-target-banner">
               <span id="hud-target-label">Waiting Passenger</span>
               <strong id="hud-target-dist">0m</strong>
@@ -100,48 +101,54 @@ export class HUD {
             </div>
           </div>
 
-          <div class="hud-right-top">
+          <!-- Top-Right: Actions, Speedometer + Segmented Tach, Nitro -->
+          <div class="hud-right">
             <div class="hud-actions">
-              <button class="icon-btn" id="btn-reset" title="Reset car (R)">↺</button>
-              <button class="icon-btn" id="btn-mute" title="Toggle audio">🔊</button>
-              <button class="icon-btn" id="btn-pause" title="Pause (P)">⏸</button>
+              <button class="icon-btn" id="btn-reset" aria-label="Reset car" title="Reset car (R)">↺</button>
+              <button class="icon-btn" id="btn-mute" aria-label="Toggle audio" title="Toggle audio">🔊</button>
+              <button class="icon-btn" id="btn-pause" aria-label="Pause game" title="Pause (P)">⏸</button>
             </div>
-            <div class="minimap-slot" id="minimap-slot"></div>
+            <div class="speed-block">
+              <div class="speed-readout">
+                <span id="hud-speed">0</span>
+                <small>KM/H</small>
+              </div>
+              <div class="tach-bar" id="tach-bar">
+                ${Array.from({ length: 14 }, (_, i) => `<span class="tach-seg" data-idx="${i}"></span>`).join('')}
+              </div>
+              <div class="nitro-row">
+                <span class="nitro-icon">⚡</span>
+                <div class="nitro-segs" id="nitro-segs">
+                  ${Array.from({ length: 10 }, () => `<span class="nitro-seg"></span>`).join('')}
+                </div>
+                <div class="nitro-bar hidden"><div class="nitro-fill" id="hud-nitro-fill"></div></div>
+              </div>
+              <div class="drift-badge hidden" id="drift-badge">DRIFT!</div>
+            </div>
           </div>
         </div>
 
         <div class="toast hidden" id="hud-toast"></div>
 
         <div class="hud-bottom">
-          <!-- Mobile Left Touch Controls -->
-          <div class="touch-cluster touch-left">
-            <button class="touch-btn steer-btn" id="touch-left" aria-label="Steer Left">◀</button>
-            <button class="touch-btn steer-btn" id="touch-right" aria-label="Steer Right">▶</button>
-          </div>
-
-          <!-- Speed & Nitro Cluster -->
-          <div class="gauge-cluster">
-            <div class="drift-badge hidden" id="drift-badge">DRIFT!</div>
-            <div class="speed-readout">
-              <span id="hud-speed">0</span>
-              <small>KM/H</small>
-            </div>
-            <div class="nitro-bar">
-              <div class="nitro-fill" id="hud-nitro-fill"></div>
-              <span>NITRO</span>
+          <!-- Bottom-Left: Nitro orb + Left/Right Circular Steering -->
+          <div class="touch-cluster touch-left-wrap">
+            <button class="touch-btn nitro-orb" id="touch-nitro" aria-label="Nitro Boost">⚡</button>
+            <div class="touch-steer-row">
+              <button class="touch-btn steer-circle" id="touch-left" aria-label="Steer Left">◀</button>
+              <button class="touch-btn steer-circle" id="touch-right" aria-label="Steer Right">▶</button>
             </div>
           </div>
 
-          <!-- Mobile Right Touch Controls -->
-          <div class="touch-cluster touch-right">
-            <div class="touch-row">
-              <button class="touch-btn util-btn drift-btn" id="touch-drift">DRIFT</button>
-              <button class="touch-btn util-btn nitro-btn" id="touch-nitro">NITRO</button>
+          <!-- Bottom-Right: Brake/Drift + Textured Gas Pedal -->
+          <div class="touch-cluster touch-right-wrap">
+            <div class="touch-side-col">
+              <button class="touch-btn util-pill drift-btn" id="touch-drift" aria-label="Drift">DRIFT</button>
+              <button class="touch-btn util-pill brake-btn" id="touch-brake" aria-label="Brake">BRAKE</button>
             </div>
-            <div class="touch-row">
-              <button class="touch-btn pedal-btn brake-btn" id="touch-brake">BRAKE</button>
-              <button class="touch-btn pedal-btn gas-btn" id="touch-gas">GAS</button>
-            </div>
+            <button class="touch-btn gas-pedal" id="touch-gas" aria-label="Gas Pedal">
+              <span class="pedal-dots"></span>
+            </button>
           </div>
         </div>
       </div>
@@ -187,6 +194,8 @@ export class HUD {
     this.fareTimerFill = root.querySelector('#fare-timer-fill')!;
     this.fareTimerText = root.querySelector('#fare-timer-text')!;
     this.speedEl = root.querySelector('#hud-speed')!;
+    this.speedSegments = Array.from(root.querySelectorAll('#tach-bar .tach-seg'));
+    this.nitroSegments = Array.from(root.querySelectorAll('#nitro-segs .nitro-seg'));
     this.nitroFillEl = root.querySelector('#hud-nitro-fill')!;
     this.driftBadge = root.querySelector('#drift-badge')!;
     this.toastEl = root.querySelector('#hud-toast')!;
@@ -278,6 +287,17 @@ export class HUD {
     }
 
     this.speedEl.textContent = String(snap.speedKmh);
+    const activeTach = Math.round((Math.min(240, snap.speedKmh) / 240) * this.speedSegments.length);
+    this.speedSegments.forEach((seg, idx) => {
+      seg.classList.toggle('on', idx < activeTach);
+    });
+
+    const activeNitro = Math.round((snap.nitro / 100) * this.nitroSegments.length);
+    this.nitroSegments.forEach((seg, idx) => {
+      seg.classList.toggle('on', idx < activeNitro);
+      seg.classList.toggle('boosting', snap.isBoosting && idx < activeNitro);
+    });
+
     this.nitroFillEl.style.width = `${snap.nitro}%`;
     this.nitroFillEl.classList.toggle('boosting', snap.isBoosting);
     this.driftBadge.classList.toggle('hidden', !snap.isDrifting);
